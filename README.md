@@ -21,8 +21,8 @@ operating system:
 | `UniverseBuilder-<version>-macos-arm64.tar.gz` | macOS on Apple Silicon |
 | `UniverseBuilder-<version>-linux-x86_64.tar.gz` | Linux, glibc 2.34 or newer |
 
-Extract the archive and run the app from the folder it produces. Nothing needs to be installed
-and Python is not required -- each archive carries its own runtime. Inside you will find:
+Extract the archive and run the app from the folder it produces. **Python is not required** --
+each archive carries its own runtime. Inside you will find:
 
 - `UniverseBuilder-App` (`.exe` on Windows) -- the desktop application
 - `ub` -- the command-line interface; `ub --help` lists everything it does
@@ -32,6 +32,24 @@ and Python is not required -- each archive carries its own runtime. Inside you w
 
 Your universes are stored in `UniverseBuilder/universes` in your home folder, deliberately
 outside the application folder, so replacing the app never touches your work.
+
+### One extra step on Linux
+
+The archive carries Qt, but not the system libraries Qt itself links against -- graphics,
+keyboard and X11 support belong to your distribution. A desktop install almost always has them
+already. A minimal, server or container install does not, and the app will fail to start with a
+message mentioning `xcb` or "Qt platform plugin".
+
+```
+sudo apt install libegl1 libgl1 libxcb-cursor0 libxkbcommon-x11-0 \
+                 libxcb-icccm4 libxcb-keysyms1 libxcb-shape0
+```
+
+Verified on Ubuntu 22.04. On Fedora the equivalent is `sudo dnf install mesa-libEGL mesa-libGL
+xcb-util-cursor libxkbcommon-x11 xcb-util-wm xcb-util-keysyms`, which we have not tested. If a
+different library is named, `ldd` on the app binary will say which one.
+
+Windows and macOS need none of this.
 
 ## These builds are not code-signed
 
